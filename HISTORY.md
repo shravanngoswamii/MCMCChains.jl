@@ -1,6 +1,6 @@
 # MCMCChains Changelog
 
-## 8.0.1
+## 8.1.0
 
 - `SamplingChains` wraps a `SamplingOutput` and preserves structured draws and iteration numbers when sliced. Requires AbstractMCMC 5.18 or later.
 
