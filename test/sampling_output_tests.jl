@@ -17,6 +17,14 @@ import AbstractMCMC
         @test selected[2, 1] === draws[2, 2]
         @test parent(selected.output.samples) === draws
         @test selected.output.sampler_states[1] === output.sampler_states[2]
+
+        parts = [chain[:, 2], chain[:, 1]]
+        for combined in (AbstractMCMC.chainscat(parts...), AbstractMCMC.chainsstack(parts))
+            @test combined isa SamplingChains
+            @test combined.output.samples == draws[:, [2, 1]]
+            @test range(combined) == range(chain)
+            @test combined.output.sampler_states == [[2], [1]]
+        end
     else
         @test !isdefined(MCMCChains, :SamplingChains)
     end

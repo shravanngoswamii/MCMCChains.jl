@@ -10,6 +10,7 @@ Wrap structured draws from a sampling run. The `output` field holds the supplied
 Index by draw and chain position. Two integer indices return a draw. A selection of draws
 or chains wraps a view of the samples, and `range` returns their original iteration numbers.
 Saved sampler states still refer to the end of each original run.
+Use `AbstractMCMC.chainscat` to combine chains with matching iteration numbers.
 
 ```jldoctest
 julia> using AbstractMCMC: SamplingOutput
@@ -43,3 +44,11 @@ function Base.getindex(
 )
     return SamplingChains(chain.output[draws, runs])
 end
+
+function AbstractMCMC.chainscat(chain::SamplingChains, chains::SamplingChains...)
+    outputs = map(c -> c.output, chains)
+    return SamplingChains(AbstractMCMC.chainscat(chain.output, outputs...))
+end
+
+AbstractMCMC.chainsstack(chains::AbstractVector{<:SamplingChains}) =
+    AbstractMCMC.chainscat(chains...)
