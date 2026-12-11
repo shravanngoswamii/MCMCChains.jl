@@ -1,7 +1,7 @@
 using AbstractMCMC: SamplingOutput
 
 """
-    SamplingChains(output::AbstractMCMC.SamplingOutput)
+    SamplingOutputChains(output::AbstractMCMC.SamplingOutput)
 
 Wrap structured draws from a sampling run. The `output` field holds the supplied
 `SamplingOutput` and its sampler metadata, and can be passed to methods that accept
@@ -17,7 +17,7 @@ julia> using AbstractMCMC: SamplingOutput
 
 julia> output = SamplingOutput(reshape([(x = i,) for i in 1:3], 3, 1); iterations = 2:2:6);
 
-julia> chain = SamplingChains(output);
+julia> chain = SamplingOutputChains(output);
 
 julia> chain[2, 1]
 (x = 2,)
@@ -26,29 +26,33 @@ julia> range(chain[1:2:3, :])
 2:4:6
 ```
 """
-struct SamplingChains{O<:SamplingOutput} <: AbstractMCMC.AbstractChains
+struct SamplingOutputChains{O<:SamplingOutput} <: AbstractMCMC.AbstractChains
     output::O
 end
 
-Base.size(chain::SamplingChains, args...) = size(chain.output, args...)
-Base.firstindex(chain::SamplingChains, dim::Integer) = firstindex(chain.output, dim)
-Base.lastindex(chain::SamplingChains, dim::Integer) = lastindex(chain.output, dim)
-Base.range(chain::SamplingChains) = chain.output.iterations
+Base.size(chain::SamplingOutputChains, args...) = size(chain.output, args...)
+Base.firstindex(chain::SamplingOutputChains, dim::Integer) = firstindex(chain.output, dim)
+Base.lastindex(chain::SamplingOutputChains, dim::Integer) = lastindex(chain.output, dim)
+Base.range(chain::SamplingOutputChains) = chain.output.iterations
 
-Base.getindex(chain::SamplingChains, draw::Integer, run::Integer) = chain.output[draw, run]
+Base.getindex(chain::SamplingOutputChains, draw::Integer, run::Integer) =
+    chain.output[draw, run]
 
 function Base.getindex(
-    chain::SamplingChains,
+    chain::SamplingOutputChains,
     draws::Union{Colon,Integer,AbstractVector{<:Integer}},
     runs::Union{Colon,Integer,AbstractVector{<:Integer}},
 )
-    return SamplingChains(chain.output[draws, runs])
+    return SamplingOutputChains(chain.output[draws, runs])
 end
 
-function AbstractMCMC.chainscat(chain::SamplingChains, chains::SamplingChains...)
+function AbstractMCMC.chainscat(
+    chain::SamplingOutputChains,
+    chains::SamplingOutputChains...,
+)
     outputs = map(c -> c.output, chains)
-    return SamplingChains(AbstractMCMC.chainscat(chain.output, outputs...))
+    return SamplingOutputChains(AbstractMCMC.chainscat(chain.output, outputs...))
 end
 
-AbstractMCMC.chainsstack(chains::AbstractVector{<:SamplingChains}) =
+AbstractMCMC.chainsstack(chains::AbstractVector{<:SamplingOutputChains}) =
     AbstractMCMC.chainscat(chains...)

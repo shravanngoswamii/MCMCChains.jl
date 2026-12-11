@@ -115,7 +115,7 @@ include("rstar.jl")
 
 if pkgversion(AbstractMCMC) >= v"5.18.0"
     include("sampling_output.jl")
-    export SamplingChains
+    export SamplingOutputChains
 end
 
 function write_stancsv end
